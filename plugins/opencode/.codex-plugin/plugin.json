@@ -1,0 +1,12 @@
+{
+  "name": "opencode",
+  "version": "1.0.0",
+  "description": "Delegate coding, review and research tasks to the official local OpenCode ACP agent.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "OpenCode",
+    "shortDescription": "OpenCode CLI tasks and sessions in the background."
+  }
+}

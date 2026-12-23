@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "opencode": {
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "opencode-bridge.cmd"],
+      "cwd": ".",
+      "startup_timeout_sec": 15,
+      "tool_timeout_sec": 90
+    }
+  }
+}
