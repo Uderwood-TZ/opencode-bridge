@@ -15,7 +15,7 @@ import threading
 import time
 import uuid
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 INSTANCE_ID = uuid.uuid4().hex
 MAX_ACTIVE = 4
 MAX_JOBS = 100
@@ -108,6 +108,7 @@ class ACP:
         self.permission_policy = permission_policy
         self.denied = 0
         self.capabilities = {}
+        self.config_options = []
 
     def _enqueue(self, item):
         while not self.closed.is_set():
@@ -139,6 +140,10 @@ class ACP:
     def handle(self, message):
         method = message["method"]
         params = message.get("params", {})
+        if method == "session/update" and params.get("sessionId") == self.session_id:
+            update = params.get("update", {})
+            if update.get("sessionUpdate") == "config_option_update":
+                self.remember_config(update)
         if (method == "session/update" and self.on_update
                 and params.get("sessionId") == self.session_id):
             self.on_update(params.get("update", {}))
@@ -214,6 +219,18 @@ class ACP:
             raise ProtocolError("Unsupported ACP protocol version.")
         return response
 
+    def remember_config(self, result):
+        if isinstance(result.get("configOptions"), list):
+            self.config_options = result["configOptions"]
+
+    def set_option(self, config_id, value, cancel=None):
+        result = self.request("session/set_config_option", {
+            "sessionId": self.session_id, "configId": config_id, "value": value,
+        }, cancel=cancel)
+        self.remember_config(result)
+        if current_option(self.config_options, config_id) != value:
+            raise ProtocolError(f"OpenCode did not confirm {config_id}={value}. No prompt was sent.")
+
     def close(self):
         self.closed.set()
         try:
@@ -250,6 +267,7 @@ class Job:
         self.error = None
         self.denied = 0
         self.tool_updates = 0
+        self.selection = None
 
     def update(self, update):
         with self.lock:
@@ -271,12 +289,83 @@ class Job:
                 "response_truncated": self.truncated, "stop_reason": self.stop_reason,
                 "error": self.error, "permission_denials": self.denied,
                 "tool_updates": self.tool_updates,
+                "selection": self.selection,
             }
 
 
 jobs = {}
 jobs_lock = threading.Lock()
 shutdown_event = threading.Event()
+
+
+def config_option(options, config_id):
+    return next((item for item in options if item.get("id") == config_id), {})
+
+
+def current_option(options, config_id):
+    return config_option(options, config_id).get("currentValue")
+
+
+def available_options(options, config_id):
+    def flatten(items):
+        for item in items:
+            if "value" in item:
+                yield {"id": item["value"], "name": item.get("name", item["value"])}
+            elif isinstance(item.get("options"), list):
+                yield from flatten(item["options"])
+    return list(flatten(config_option(options, config_id).get("options", [])))
+
+
+def configure_session(client, session_id, opened, mode, model, effort, cancel=None):
+    client.session_id = session_id
+    client.remember_config(opened)
+    client.request("session/set_mode", {
+        "sessionId": session_id, "modeId": mode,
+    }, cancel=cancel)
+    models = available_options(client.config_options, "model")
+    model_ids = [item["id"] for item in models]
+    if model and model not in model_ids:
+        # ACP also supports a model/variant suffix. Keep that syntax compatible.
+        matched = next((item for item in sorted(model_ids, key=len, reverse=True)
+                        if model.startswith(item + "/")), None)
+        if matched:
+            suffix = model[len(matched) + 1:]
+            if effort and effort != suffix:
+                raise ValueError("Conflicting model variant and reasoning_effort.")
+            model, effort = matched, suffix
+        else:
+            raise ValueError("Unavailable OpenCode model: " + model + ". Use list_models.")
+    if model:
+        client.set_option("model", model, cancel)
+    if effort:
+        allowed = [item["id"] for item in available_options(client.config_options, "effort")]
+        if effort not in allowed:
+            raise ValueError("Unavailable reasoning effort for this model: " + effort
+                             + ". Available: " + (", ".join(allowed) or "(none)"))
+        client.set_option("effort", effort, cancel)
+    return {"model": current_option(client.config_options, "model"),
+            "reasoning_effort": current_option(client.config_options, "effort"),
+            "mode": mode}
+
+
+def list_models(cwd, model=None, mode="plan"):
+    """Read the workspace's live model catalog and effort levels for one model."""
+    directory = working_directory(cwd)
+    if mode not in ("plan", "build"):
+        raise ValueError("Unsupported mode.")
+    with ACP(directory) as client:
+        client.initialize()
+        opened = client.request("session/new", {"cwd": directory, "mcpServers": []})
+        session_id = opened["sessionId"]
+        try:
+            selected = configure_session(client, session_id, opened, mode, model, None)
+            return {"bridge_version": VERSION, "selection": selected,
+                    "models": available_options(client.config_options, "model"),
+                    "reasoning_efforts": available_options(client.config_options, "effort")}
+        finally:
+            # Delete only the empty session created for this inventory query.
+            if "delete" in client.capabilities.get("sessionCapabilities", {}):
+                client.request("session/delete", {"sessionId": session_id})
 
 
 def run_job(job):
@@ -299,7 +388,7 @@ def run_job(job):
                 method = "session/resume"
                 if "resume" not in client.capabilities.get("sessionCapabilities", {}):
                     method = "session/load"
-                client.request(method, params, cancel=job.cancel)
+                created = client.request(method, params, cancel=job.cancel)
                 session_id = old_session
             else:
                 created = client.request("session/new", params, cancel=job.cancel)
@@ -307,13 +396,10 @@ def run_job(job):
                 stack.enter_context(session_lock(session_id))
                 with job.lock:
                     job.session_id = session_id
-            client.request("session/set_mode", {
-                "sessionId": session_id, "modeId": args["mode"],
-            }, cancel=job.cancel)
-            if args.get("model"):
-                client.request("session/set_config_option", {
-                    "sessionId": session_id, "configId": "model", "value": args["model"],
-                }, cancel=job.cancel)
+            selected = configure_session(client, session_id, created, args["mode"],
+                                         args.get("model"), args.get("reasoning_effort"), job.cancel)
+            with job.lock:
+                job.selection = selected
             # Ignore replayed history during session/load; collect only this prompt.
             client.session_id = session_id
             client.on_update = job.update
@@ -339,7 +425,7 @@ def run_job(job):
 
 
 def start_task(prompt, cwd, mode="plan", model=None, session_id=None,
-               timeout_seconds=600, permission_policy="deny"):
+               timeout_seconds=600, permission_policy="deny", reasoning_effort=None):
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt must be a nonempty string.")
     if mode not in ("plan", "build") or permission_policy not in ("deny", "allow_once"):
@@ -348,7 +434,11 @@ def start_task(prompt, cwd, mode="plan", model=None, session_id=None,
         raise ValueError("timeout_seconds must be an integer between 10 and 3600.")
     if mode == "plan" and permission_policy != "deny":
         raise ValueError("Plan mode does not grant interactive permissions.")
+    if any(value is not None and (not isinstance(value, str) or not value)
+           for value in (model, reasoning_effort)):
+        raise ValueError("Model and reasoning_effort must be nonempty strings.")
     args = dict(prompt=prompt, cwd=working_directory(cwd), mode=mode, model=model,
+                reasoning_effort=reasoning_effort,
                 session_id=session_id, timeout_seconds=timeout_seconds,
                 permission_policy=permission_policy)
     job = Job(args)
@@ -445,7 +535,8 @@ TASK_FIELDS = {
     "prompt": {"type": "string", "description": "Independent task or follow-up."},
     "cwd": {"type": "string", "description": "Absolute target workspace directory."},
     "mode": {"type": "string", "enum": ["plan", "build"], "default": "plan"},
-    "model": {"type": "string", "description": "Optional OpenCode provider/model ID."},
+    "model": {"type": "string", "description": "Exact provider/model ID from live list_models."},
+    "reasoning_effort": {"type": "string", "description": "Exact effort ID supported by the selected model, from list_models. Omit to keep the session/model default."},
     "session_id": {"type": "string", "description": "Resume a saved OpenCode session in its workspace."},
     "timeout_seconds": {"type": "integer", "minimum": 10, "maximum": 3600, "default": 600},
     "permission_policy": {"type": "string", "enum": ["deny", "allow_once"], "default": "deny"},
@@ -454,6 +545,8 @@ TASK_SCHEMA = schema(TASK_FIELDS, ("prompt", "cwd"))
 TOOLS = {
     "status": (status, "Check the local OpenCode CLI and ACP handshake.", schema({"cwd": STRING})),
     "list_tools": (list_tools, "Inspect the live OpenCode bridge tool names, schemas, version and instance ID.", schema({})),
+    "list_models": (list_models, "List the live workspace models and reasoning efforts available for a selected model.",
+                    schema({"cwd": STRING, "model": STRING, "mode": {"type": "string", "enum": ["plan", "build"]}}, ("cwd",))),
     "ask": (ask, "Start an OpenCode task and wait up to 45 seconds. Poll job_id if unfinished.", TASK_SCHEMA),
     "start_task": (start_task, "Start a background OpenCode task and immediately return its job ID.", TASK_SCHEMA),
     "get_task": (get_task, "Get a task's current output and state; optionally wait for completion.",

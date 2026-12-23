@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+- Added `list_models` for live workspace-specific model discovery and model-dependent reasoning effort options from OpenCode ACP.
+- Added explicit `reasoning_effort` on both `ask` and `start_task`, including resumed sessions. Model selection precedes effort selection because supported levels can change when the model changes.
+- Verify the effective model and effort from the ACP configuration response before sending a prompt. Unavailable choices fail without submitting the task; no silent model or effort fallback.
+- Added confirmed `selection` to job responses, preserved prior model/variant syntax, and removed empty temporary model-catalog sessions when the installed ACP supports session deletion.
+- Updated the plugin skill, tool schemas, doctor and smoke tests. The doctor now validates eight tools and can select an exact model and reasoning effort in a real Codex MCP call.
+
 ## 1.0.1
 
 - Added `list_tools`, which reports the actual MCP tool descriptors from the current bridge instance using the same source as the protocol's `tools/list` response. The inventory cannot drift from the registered tool table.

@@ -84,8 +84,8 @@ def run(live):
         assert bridge.request("initialize", {"protocolVersion": "2025-03-26"})["serverInfo"]["name"] == "opencode"
         advertised = bridge.request("tools/list", {})["tools"]
         current = bridge.call("list_tools")
-        assert len(advertised) == 7 and current["tools"] == advertised
-        assert current["bridge_version"] == "1.0.1"
+        assert len(advertised) == 8 and current["tools"] == advertised
+        assert current["bridge_version"] == "1.0.2"
         try:
             bridge.call("start_task", prompt="test", cwd="relative/path")
         except RuntimeError:
@@ -100,11 +100,28 @@ def run(live):
         with tempfile.TemporaryDirectory(prefix="opencode-bridge-smoke-") as cwd:
             status = bridge.call("status", cwd=cwd)
             print("ACP handshake:", status["cli_version"], flush=True)
-            a = bridge.call("start_task", prompt="Remember the codeword ORBIT-742. Reply only ORBIT-742.", cwd=cwd, timeout_seconds=120)
+            catalog = bridge.call("list_models", cwd=cwd)
+            assert catalog["models"]
+            model = catalog["selection"]["model"]
+            options = [item["id"] for item in catalog["reasoning_efforts"]]
+            effort = "high" if "high" in options else (options[0] if options else None)
+            selected = {"model": model}
+            if effort:
+                selected["reasoning_effort"] = effort
+            a = bridge.call("start_task", prompt="Remember the codeword ORBIT-742. Reply only ORBIT-742.", cwd=cwd, timeout_seconds=120, **selected)
             b = other.call("start_task", prompt="Reply only with the word PHOTON.", cwd=cwd, timeout_seconds=120)
             a = bridge.wait(a)
             b = other.wait(b)
             assert "ORBIT-742" in a["response"] and "PHOTON" in b["response"]
+            assert a["selection"]["model"] == model
+            if effort:
+                assert a["selection"]["reasoning_effort"] == effort
+            rejected = bridge.call("start_task", prompt="This must not run.", cwd=cwd,
+                                   model=model, reasoning_effort="invalid-test-effort")
+            while rejected["state"] in ("queued", "running"):
+                rejected = bridge.call("get_task", job_id=rejected["job_id"], wait_seconds=5)
+            assert rejected["state"] == "failed" and "Unavailable reasoning effort" in rejected["error"]
+            assert not rejected["response"]
             assert a["session_id"] != b["session_id"]
             resumed = other.call("start_task", prompt="What was the codeword? Reply only with the codeword.", cwd=cwd, session_id=a["session_id"], timeout_seconds=120)
             resumed = other.wait(resumed)
@@ -117,7 +134,7 @@ def run(live):
             pending = bridge.call("start_task", prompt="Reply with a short poem about stars.", cwd=cwd)
             stopped = bridge.call("cancel_task", job_id=pending["job_id"])
             assert stopped["state"] == "cancelled", stopped
-            print("Live parallel tasks, resume, saved sessions, authorized file creation and cancel passed.", flush=True)
+            print("Live model/effort selection, invalid effort rejection, parallel tasks, resume, saved sessions, file creation and cancel passed.", flush=True)
     finally:
         bridge.close()
         if other:

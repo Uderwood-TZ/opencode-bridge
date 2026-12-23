@@ -6,7 +6,7 @@
 
 **One `@OpenCode` mention. A second coding agent in the same workspace.**
 
-[![Release](https://img.shields.io/badge/release-v1.0.1-22c55e?style=flat-square)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v1.0.2-22c55e?style=flat-square)](CHANGELOG.md)
 [![Protocol](https://img.shields.io/badge/ACP-official-6366f1?style=flat-square)](https://opencode.ai/docs/cli/acp/)
 [![MCP](https://img.shields.io/badge/MCP-stdio-0ea5e9?style=flat-square)](https://modelcontextprotocol.io/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org/)
@@ -30,7 +30,7 @@ The bridge runs the official CLI as a background subprocess. It uses the OpenCod
 | **Delegate** | Ask OpenCode to review a file, investigate a bug, or implement an authorized change in a specified workspace. |
 | **Parallel work** | Up to four active tasks per MCP instance, each with a private ACP process. |
 | **Keep talking** | Resume a saved OpenCode conversation by its session ID, including from a later Codex conversation. |
-| **Choose your model** | Use the workspace's configured defaults or pass an enabled `provider/model` ID. |
+| **Choose your model and effort** | Discover live models and per-model reasoning levels, then explicitly select both. |
 | **Stay in control** | Poll for partial output, cancel tasks, set timeouts, and inspect permission denials. |
 | **Live discovery** | Inspect the actual bridge tool schemas, protocol version, and active instance through MCP. |
 | **Stay on your desktop** | Windows subprocesses use `CREATE_NO_WINDOW`. The bridge does not interact with the GUI. |
@@ -79,6 +79,7 @@ Open a fresh local Codex conversation and choose **`@OpenCode`**. The plugin is 
 | --- | --- |
 | `status` | Discover the CLI version and complete an ACP handshake. |
 | `list_tools` | Return the live MCP instance's exported tool descriptors, version, and instance ID. |
+| `list_models` | Query currently enabled models in a workspace and the selected model's supported reasoning efforts. |
 | `ask` | Start a task and wait up to 45 seconds for the answer. |
 | `start_task` | Start a background task immediately and receive a job ID. |
 | `get_task` | Poll a job, optionally waiting up to 45 seconds. |
@@ -93,11 +94,18 @@ Both task entry points accept the following options.
 | `cwd` | Required | Existing absolute workspace directory. |
 | `mode` | `plan` | OpenCode's plan agent for analysis, or `build` for authorized changes. |
 | `model` | Workspace default | Optional enabled OpenCode model ID. |
+| `reasoning_effort` | Model/session default | Optional exact reasoning-level ID advertised by the selected model. |
 | `session_id` | New session | Optional existing session to resume in its project. |
 | `timeout_seconds` | 600 | Prompt timeout, from 10 to 3600 seconds. |
 | `permission_policy` | `deny` | Reject interactive permission prompts, or allow single-use approvals in explicitly authorized build tasks. |
 
 Keep the returned `job_id` for polling and cancellation. Keep the `session_id` for conversation recovery. Jobs are tracked in the currently running MCP instance and expire when that instance closes. OpenCode saves its conversations independently. The bridge uses OS file locks to prevent overlapping prompts to the same saved session from different bridge instances.
+
+### Model and reasoning selection
+
+Ask `@OpenCode` to list the models enabled in your current workspace. Then query the desired model to see its current effort levels. Available levels vary by model and provider. The bridge sets the model first, queries its current configuration, and sets the requested effort via the official ACP config option. Explicit unsupported settings fail before a prompt is sent. Completed jobs report the confirmed `selection` for the model and reasoning effort.
+
+> @OpenCode Use the selected model with its high reasoning effort to review this proof. Check the available configuration before starting.
 
 Task results include the stop reason, errors, count of rejected permissions, and collected assistant text. Very long text is truncated at 200,000 characters with a visible flag. A provider request may continue briefly during cancellation while the agent handles the ACP notification.
 

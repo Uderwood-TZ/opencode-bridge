@@ -21,7 +21,7 @@ CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 EXPECTED_VERSION = json.loads(
     (SERVER.parent / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")
 )["version"]
-EXPECTED_TOOLS = {"status", "list_tools", "ask", "start_task", "get_task",
+EXPECTED_TOOLS = {"status", "list_tools", "list_models", "ask", "start_task", "get_task",
                   "cancel_task", "list_sessions"}
 
 
@@ -107,7 +107,7 @@ def tool_call(rpc, thread_id, tool, arguments=None):
     return json.loads(reply["content"][0]["text"])
 
 
-def inspect(codex, refresh=False, thread_id=None, live=False):
+def inspect(codex, refresh=False, thread_id=None, live=False, model=None, reasoning_effort=None):
     proxy = RPC([codex, "app-server", "proxy"])
     try:
         proxy.initialize(timeout=5)
@@ -156,17 +156,31 @@ def inspect(codex, refresh=False, thread_id=None, live=False):
                   "bridge_version": status["bridge_version"],
                   "cli_version": status["cli_version"], "tools": sorted(advertised)}
         if live:
-            answer = tool_call(rpc, selected, "ask", {
+            catalog_args = {"cwd": cwd}
+            if model:
+                catalog_args["model"] = model
+            catalog = tool_call(rpc, selected, "list_models", catalog_args)
+            model = catalog["selection"]["model"]
+            efforts = [item["id"] for item in catalog["reasoning_efforts"]]
+            effort = reasoning_effort or ("high" if "high" in efforts else (efforts[0] if efforts else None))
+            arguments = {
                 "prompt": "Reply exactly OPENCODE-LIVE-OK. Do not call tools or modify files.",
-                "cwd": cwd, "timeout_seconds": 120,
-            })
+                "cwd": cwd, "timeout_seconds": 120, "model": model,
+            }
+            if effort:
+                arguments["reasoning_effort"] = effort
+            answer = tool_call(rpc, selected, "ask", arguments)
             while answer["state"] in ("queued", "running"):
                 answer = tool_call(rpc, selected, "get_task", {
                     "job_id": answer["job_id"], "wait_seconds": 15,
                 })
             report["live_model_response"] = answer["response"]
+            report["model_count"] = len(catalog["models"])
+            report["selection"] = answer["selection"]
             if answer["state"] != "completed" or "OPENCODE-LIVE-OK" not in answer["response"]:
                 raise RuntimeError("Live OpenCode call did not complete as expected.")
+            if answer["selection"]["model"] != model or (effort and answer["selection"]["reasoning_effort"] != effort):
+                raise RuntimeError("OpenCode did not use the requested model and reasoning effort.")
         return report
     finally:
         # Close the app-server connection before removing its workspace on Windows.
@@ -182,13 +196,16 @@ def main():
                         help="Request reload from the currently running app server if reachable.")
     parser.add_argument("--thread-id", help="Inspect an existing thread through the running host.")
     parser.add_argument("--live", action="store_true", help="Also invoke a real model prompt.")
+    parser.add_argument("--model", help="Select an enabled model for the live test.")
+    parser.add_argument("--reasoning-effort", help="Select an available effort for the live test.")
     args = parser.parse_args()
     codex = shutil.which("codex.exe") or shutil.which("codex")
     if not codex:
         parser.error("Codex CLI was not found on PATH.")
     if args.register:
         register_direct(codex)
-    report = inspect(codex, refresh=args.refresh, thread_id=args.thread_id, live=args.live)
+    report = inspect(codex, refresh=args.refresh, thread_id=args.thread_id, live=args.live,
+                     model=args.model, reasoning_effort=args.reasoning_effort)
     print(json.dumps(report, indent=2))
 
 

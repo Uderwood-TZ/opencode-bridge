@@ -1,6 +1,6 @@
 {
   "name": "opencode",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Delegate coding, review and research tasks to the official local OpenCode ACP agent.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
