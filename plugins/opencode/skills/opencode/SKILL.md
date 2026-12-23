@@ -3,7 +3,7 @@ name: opencode
 description: Use the local OpenCode ACP agent for delegated coding, analysis, independent review and follow-up conversations when the user mentions OpenCode.
 ---
 
-Use the OpenCode MCP tools supplied by this plugin. Pass the absolute directory of the user's intended workspace. Use `status` to diagnose connectivity.
+Use the OpenCode MCP tools supplied by this plugin. Pass the absolute directory of the user's intended workspace. Use `status` to diagnose connectivity and `list_tools` to read the descriptors from the active MCP instance. If the host does not expose the OpenCode namespace, check the actual host tool inventory and use the repository's doctor to diagnose the installation. A configured plugin is not proof that a previously opened conversation has discovered it.
 
 Use `ask` for short tasks, and `start_task` followed by `get_task` for long or parallel work. Poll unfinished jobs until a terminal state. Keep both the job ID and the OpenCode session ID. A later conversation can resume with `session_id` in the same workspace, and `list_sessions` can recover saved IDs. Avoid simultaneously delegating edits to the same files.
 

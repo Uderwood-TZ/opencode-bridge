@@ -15,7 +15,8 @@ import threading
 import time
 import uuid
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
+INSTANCE_ID = uuid.uuid4().hex
 MAX_ACTIVE = 4
 MAX_JOBS = 100
 MAX_TEXT = 200_000
@@ -264,6 +265,7 @@ class Job:
     def snapshot(self):
         with self.lock:
             return {
+                "bridge_version": VERSION, "instance_id": INSTANCE_ID,
                 "job_id": self.id, "state": self.state, "session_id": self.session_id,
                 "cwd": self.args["cwd"], "response": self.text,
                 "response_truncated": self.truncated, "stop_reason": self.stop_reason,
@@ -407,6 +409,7 @@ def status(cwd=None):
     with jobs_lock:
         active_count = sum(not job.done.is_set() for job in jobs.values())
     return {"bridge_version": VERSION, "cli_version": version, "acp": agent,
+            "instance_id": INSTANCE_ID, "tools": list(TOOLS),
             "active_tasks": active_count,
             "max_active_tasks": MAX_ACTIVE}
 
@@ -426,6 +429,17 @@ def schema(properties, required=()):
             "required": list(required), "additionalProperties": False}
 
 
+def tool_inventory():
+    return [{"name": name, "description": description, "inputSchema": tool_schema}
+            for name, (_, description, tool_schema) in TOOLS.items()]
+
+
+def list_tools():
+    """Report precisely the descriptors used to answer MCP tools/list."""
+    return {"bridge_version": VERSION, "instance_id": INSTANCE_ID,
+            "tools": tool_inventory()}
+
+
 STRING = {"type": "string"}
 TASK_FIELDS = {
     "prompt": {"type": "string", "description": "Independent task or follow-up."},
@@ -439,6 +453,7 @@ TASK_FIELDS = {
 TASK_SCHEMA = schema(TASK_FIELDS, ("prompt", "cwd"))
 TOOLS = {
     "status": (status, "Check the local OpenCode CLI and ACP handshake.", schema({"cwd": STRING})),
+    "list_tools": (list_tools, "Inspect the live OpenCode bridge tool names, schemas, version and instance ID.", schema({})),
     "ask": (ask, "Start an OpenCode task and wait up to 45 seconds. Poll job_id if unfinished.", TASK_SCHEMA),
     "start_task": (start_task, "Start a background OpenCode task and immediately return its job ID.", TASK_SCHEMA),
     "get_task": (get_task, "Get a task's current output and state; optionally wait for completion.",
@@ -461,8 +476,7 @@ def dispatch(message):
     if method == "ping":
         return {}
     if method == "tools/list":
-        return {"tools": [{"name": name, "description": description, "inputSchema": tool_schema}
-                          for name, (_, description, tool_schema) in TOOLS.items()]}
+        return {"tools": tool_inventory()}
     if method == "tools/call":
         try:
             function = TOOLS[params["name"]][0]

@@ -82,7 +82,10 @@ def run(live):
     other = None
     try:
         assert bridge.request("initialize", {"protocolVersion": "2025-03-26"})["serverInfo"]["name"] == "opencode"
-        assert len(bridge.request("tools/list", {})["tools"]) == 6
+        advertised = bridge.request("tools/list", {})["tools"]
+        current = bridge.call("list_tools")
+        assert len(advertised) == 7 and current["tools"] == advertised
+        assert current["bridge_version"] == "1.0.1"
         try:
             bridge.call("start_task", prompt="test", cwd="relative/path")
         except RuntimeError:

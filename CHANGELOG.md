@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1
+
+- Added `list_tools`, which reports the actual MCP tool descriptors from the current bridge instance using the same source as the protocol's `tools/list` response. The inventory cannot drift from the registered tool table.
+- Added a bridge version and instance identifier to status and job results, so a client can distinguish an old process from the currently installed release.
+- Added `doctor.py` to query Codex's thread-scoped MCP inventory and check that it matches the live OpenCode server's own inventory, version, and instance ID. It can also run a real model task.
+- Added an optional direct user-level MCP registration using the official `codex mcp add` command. This provides the same namespace even when the marketplace plugin is not selected by a new conversation.
+- Added official app-server MCP reload support when its running control socket is accessible, with explicit reporting of fresh-app-server verification when it is unavailable. This avoids presenting a fresh process as proof that an already-open conversation updated.
+- Added a regression check that compares MCP discovery with the live self-reported tool inventory. Kept the existing cross-process session-lock and live parallel-task checks.
+- Fixed Windows diagnostic cleanup by closing the app-server connection before removing its temporary workspace.
+
 ## 1.0.0
 
 Initial public release.

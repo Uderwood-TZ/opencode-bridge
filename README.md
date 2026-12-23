@@ -6,7 +6,7 @@
 
 **One `@OpenCode` mention. A second coding agent in the same workspace.**
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-22c55e?style=flat-square)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v1.0.1-22c55e?style=flat-square)](CHANGELOG.md)
 [![Protocol](https://img.shields.io/badge/ACP-official-6366f1?style=flat-square)](https://opencode.ai/docs/cli/acp/)
 [![MCP](https://img.shields.io/badge/MCP-stdio-0ea5e9?style=flat-square)](https://modelcontextprotocol.io/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org/)
@@ -32,6 +32,7 @@ The bridge runs the official CLI as a background subprocess. It uses the OpenCod
 | **Keep talking** | Resume a saved OpenCode conversation by its session ID, including from a later Codex conversation. |
 | **Choose your model** | Use the workspace's configured defaults or pass an enabled `provider/model` ID. |
 | **Stay in control** | Poll for partial output, cancel tasks, set timeouts, and inspect permission denials. |
+| **Live discovery** | Inspect the actual bridge tool schemas, protocol version, and active instance through MCP. |
 | **Stay on your desktop** | Windows subprocesses use `CREATE_NO_WINDOW`. The bridge does not interact with the GUI. |
 | **Minimal setup** | Python standard library only. No proxy, API-key storage, or extra daemon required. |
 
@@ -77,6 +78,7 @@ Open a fresh local Codex conversation and choose **`@OpenCode`**. The plugin is 
 | MCP tool | Purpose |
 | --- | --- |
 | `status` | Discover the CLI version and complete an ACP handshake. |
+| `list_tools` | Return the live MCP instance's exported tool descriptors, version, and instance ID. |
 | `ask` | Start a task and wait up to 45 seconds for the answer. |
 | `start_task` | Start a background task immediately and receive a job ID. |
 | `get_task` | Poll a job, optionally waiting up to 45 seconds. |
@@ -127,6 +129,27 @@ Use different workspaces or isolated worktrees for simultaneous editing tasks. T
 | Unknown job | The original MCP instance may have closed. Find the saved session using `list_sessions`. |
 | Plugin missing from the composer | Confirm installation with `codex plugin list`, then open a fresh local conversation. |
 | Permission denied | Inspect the returned `permission_denials` and OpenCode's project permission settings. |
+
+### Live tool inventory and direct MCP registration
+
+The repository includes a doctor that queries Codex's **actual** MCP inventory in a thread, then invokes the returned `status` and `list_tools` tools to compare their live version and instance ID. From a local clone:
+
+```powershell
+python doctor.py
+python doctor.py --refresh --live
+```
+
+`--refresh` requests the official MCP configuration reload from the running app-server control socket when available. If the socket is unavailable, the report identifies its scope as `fresh-app-server`; that check does not refresh a previously opened conversation. `--live` additionally makes a real model call and can consume provider quota.
+
+If the bridge is installed but its namespace is missing from a new conversation, you can register it directly in the same Codex user MCP configuration while retaining the `@OpenCode` plugin:
+
+```powershell
+python doctor.py --register --refresh --live
+```
+
+The direct entry uses the current clone's server path. Keep that clone available and update it when upgrading. An existing conversation may retain its startup tool list until Codex refreshes or starts a new local conversation. The bridge cannot modify the host's already-issued tool definitions.
+
+For removal of only the direct entry, use `codex mcp remove opencode`. The marketplace plugin can remain installed.
 
 ## Development
 
