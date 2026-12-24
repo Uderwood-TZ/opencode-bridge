@@ -1,27 +1,18 @@
 <div align="center">
 
-# OpenCode Bridge
+<img src="assets/hero.svg" alt="OpenCode Bridge" width="100%" />
 
-### Bring your local OpenCode agent into Codex.
+[![Release v1.0.2](https://img.shields.io/badge/release-v1.0.2-268552?style=flat-square)](https://github.com/Uderwood-TZ/opencode-bridge/releases/tag/v1.0.2) [![Windows](https://img.shields.io/badge/Windows-local-1672AE?style=flat-square)](#quick-start) [![MCP](https://img.shields.io/badge/MCP-stdio-46556C?style=flat-square)](https://modelcontextprotocol.io/) [![MIT license](https://img.shields.io/badge/license-MIT-4C596A?style=flat-square)](LICENSE)
 
-**One `@OpenCode` mention. A second coding agent in the same workspace.**
-
-[![Release](https://img.shields.io/badge/release-v1.0.2-22c55e?style=flat-square)](CHANGELOG.md)
-[![Protocol](https://img.shields.io/badge/ACP-official-6366f1?style=flat-square)](https://opencode.ai/docs/cli/acp/)
-[![MCP](https://img.shields.io/badge/MCP-stdio-0ea5e9?style=flat-square)](https://modelcontextprotocol.io/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org/)
-[![Windows](https://img.shields.io/badge/Windows-desktop-0078D4?style=flat-square)](#quick-start)
-[![License](https://img.shields.io/badge/license-MIT-555?style=flat-square)](LICENSE)
-
-[Quick start](#quick-start) · [What you can do](#what-you-can-do) · [Tools](#tools) · [Troubleshooting](#troubleshooting) · [Changelog](CHANGELOG.md)
+[Quick start](#quick-start) &nbsp;·&nbsp; [Tools](#tools) &nbsp;·&nbsp; [Models and reasoning](#model-and-reasoning-selection) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [中文](#中文简介)
 
 </div>
 
----
+Delegate a review or a coding task to **`@OpenCode`** in your current workspace. The bridge uses the official [OpenCode ACP interface](https://opencode.ai/docs/cli/acp/) and the providers you already configured.
 
-[OpenCode](https://opencode.ai/) is an open-source coding agent with support for a wide range of model providers. OpenCode Bridge connects its official Agent Client Protocol (ACP) interface to the local Codex plugin system. Delegate independent reviews, code changes, experiments, and follow-up questions from your existing conversation.
+> `@OpenCode` Review the cancellation path in this project. Find a failing interleaving and suggest a regression test.
 
-The bridge runs the official CLI as a background subprocess. It uses the OpenCode configuration and provider authorization already available to that CLI, with no browser automation, mouse movement, or desktop switching.
+Use `list_models` to see reasoning options for the workspace. Keep the `job_id` to check progress and the `session_id` to resume the conversation later.
 
 ## What you can do
 
@@ -52,7 +43,8 @@ codex plugin marketplace add Uderwood-TZ/opencode-bridge
 codex plugin add opencode@opencode-bridge
 ```
 
-Or install from a local clone:
+<details>
+<summary>Install from a local clone</summary>
 
 ```powershell
 git clone https://github.com/Uderwood-TZ/opencode-bridge.git
@@ -61,17 +53,19 @@ codex plugin marketplace add .
 codex plugin add opencode@opencode-bridge
 ```
 
+</details>
+
 Open a fresh local Codex conversation and choose **`@OpenCode`**. The plugin is an independent GitHub marketplace package.
 
 ### Try it
 
-> @OpenCode Review this repository for concurrency bugs and explain the failure cases.
+> `@OpenCode` Review this repository for concurrency bugs and explain the failure cases.
 
-> @OpenCode Use a different model to independently check my mathematical derivation.
+> `@OpenCode` Use a different model to independently check my mathematical derivation.
 
-> @OpenCode Run the requested tests in the background, then return the failure details to Codex.
+> `@OpenCode` Run the requested tests in the background, then return the failure details to Codex.
 
-> @OpenCode Continue the earlier investigation using its saved OpenCode session.
+> `@OpenCode` Continue the earlier investigation using its saved OpenCode session.
 
 ## Tools
 
@@ -105,7 +99,7 @@ Keep the returned `job_id` for polling and cancellation. Keep the `session_id` f
 
 Ask `@OpenCode` to list the models enabled in your current workspace. Then query the desired model to see its current effort levels. Available levels vary by model and provider. The bridge sets the model first, queries its current configuration, and sets the requested effort via the official ACP config option. Explicit unsupported settings fail before a prompt is sent. Completed jobs report the confirmed `selection` for the model and reasoning effort.
 
-> @OpenCode Use the selected model with its high reasoning effort to review this proof. Check the available configuration before starting.
+> `@OpenCode` Use the selected model with its high reasoning effort to review this proof. Check the available configuration before starting.
 
 Task results include the stop reason, errors, count of rejected permissions, and collected assistant text. Very long text is truncated at 200,000 characters with a visible flag. A provider request may continue briefly during cancellation while the agent handles the ACP notification.
 
@@ -172,3 +166,11 @@ The offline smoke test verifies MCP initialization, tool discovery, invalid work
 ## Credits & license
 
 OpenCode Bridge is an independent community project. It uses the official [OpenCode ACP protocol](https://opencode.ai/docs/cli/acp/) and [Model Context Protocol](https://modelcontextprotocol.io/). It is distributed under the [MIT License](LICENSE).
+
+## 中文简介
+
+选择 `@OpenCode` 后，用 `list_models` 查看工作区可用的模型和推理档位。当前进程内用 `job_id` 查进度。跨对话继续时，请保留 `session_id`。
+
+---
+
+[Back to quick start](#quick-start) &nbsp;·&nbsp; [Release notes](https://github.com/Uderwood-TZ/opencode-bridge/releases) &nbsp;·&nbsp; [Report an issue](https://github.com/Uderwood-TZ/opencode-bridge/issues/new)

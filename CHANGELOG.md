@@ -1,5 +1,10 @@
 # Changelog
 
+### Documentation · 2026-12-25
+
+- Added a project banner, direct links to setup and tools, and a worked Codex prompt. The Chinese overview covers the default workflow.
+- Added a cancellation-review example and made the difference between a live job ID and a resumable OpenCode session ID visible before installation.
+
 ## 1.0.2
 
 - Added `list_models` for live workspace-specific model discovery and model-dependent reasoning effort options from OpenCode ACP.

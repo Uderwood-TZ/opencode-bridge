@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="336" viewBox="0 0 1280 336" role="img" aria-labelledby="title description">
+  <title id="title">OpenCode Bridge</title>
+  <desc id="description">Run coding tasks and resume saved sessions. A Codex plugin using MCP.</desc>
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2=".4">
+      <stop stop-color="#080f1c"/><stop offset=".57" stop-color="#0c1320"/><stop offset="1" stop-color="#103b32"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#36cfa1" stop-opacity=".18"/><stop offset="1" stop-color="#36cfa1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2=".64">
+      <stop stop-color="#36cfa1"/><stop offset=".51" stop-color="#c6ff97"/><stop offset="1" stop-color="#36cfa1"/>
+    </linearGradient>
+    <radialGradient id="spark">
+      <stop stop-color="#c6ff97" stop-opacity=".9"/><stop offset="1" stop-color="#c6ff97" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#c6ff97" opacity=".14"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="336" rx="23"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="336" fill="url(#base)"/>
+    <ellipse cx="1045" cy="164" rx="370" ry="276" fill="url(#light)"/>
+    <rect x="790" width="490" height="336" fill="url(#grid)"/>
+    <g transform="translate(1024 168)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-53 -98 L-135 0 L-53 98" stroke="url(#line)" opacity="0.25" stroke-width="1.4"/>
+    <path d="M-55.59 -98.96 L-136.56 0 L-55.59 98.96" stroke="url(#line)" opacity="0.27" stroke-width="1.4"/>
+    <path d="M-58.19 -99.93 L-138.11 0 L-58.19 99.93" stroke="url(#line)" opacity="0.3" stroke-width="1.4"/>
+    <path d="M-60.78 -100.89 L-139.67 0 L-60.78 100.89" stroke="url(#line)" opacity="0.32" stroke-width="1.4"/>
+    <path d="M-63.37 -101.85 L-141.22 0 L-63.37 101.85" stroke="url(#line)" opacity="0.34" stroke-width="1.4"/>
+    <path d="M-65.96 -102.81 L-142.78 0 L-65.96 102.81" stroke="url(#line)" opacity="0.37" stroke-width="1.4"/>
+    <path d="M-68.56 -103.78 L-144.33 0 L-68.56 103.78" stroke="url(#line)" opacity="0.39" stroke-width="1.4"/>
+    <path d="M-71.15 -104.74 L-145.89 0 L-71.15 104.74" stroke="url(#line)" opacity="0.41" stroke-width="1.4"/>
+    <path d="M-73.74 -105.7 L-147.44 0 L-73.74 105.7" stroke="url(#line)" opacity="0.44" stroke-width="1.4"/>
+    <path d="M-76.33 -106.67 L-149 0 L-76.33 106.67" stroke="url(#line)" opacity="0.46" stroke-width="1.4"/>
+    <path d="M-78.93 -107.63 L-150.56 0 L-78.93 107.63" stroke="url(#line)" opacity="0.48" stroke-width="1.4"/>
+    <path d="M-81.52 -108.59 L-152.11 0 L-81.52 108.59" stroke="url(#line)" opacity="0.51" stroke-width="1.4"/>
+    <path d="M-84.11 -109.56 L-153.67 0 L-84.11 109.56" stroke="url(#line)" opacity="0.53" stroke-width="1.4"/>
+    <path d="M-86.7 -110.52 L-155.22 0 L-86.7 110.52" stroke="url(#line)" opacity="0.55" stroke-width="1.4"/>
+    <path d="M-89.3 -111.48 L-156.78 0 L-89.3 111.48" stroke="url(#line)" opacity="0.58" stroke-width="1.4"/>
+    <path d="M-91.89 -112.44 L-158.33 0 L-91.89 112.44" stroke="url(#line)" opacity="0.6" stroke-width="1.4"/>
+    <path d="M-94.48 -113.41 L-159.89 0 L-94.48 113.41" stroke="url(#line)" opacity="0.62" stroke-width="1.4"/>
+    <path d="M-97.07 -114.37 L-161.44 0 L-97.07 114.37" stroke="url(#line)" opacity="0.65" stroke-width="1.4"/>
+    <path d="M-99.67 -115.33 L-163 0 L-99.67 115.33" stroke="url(#line)" opacity="0.67" stroke-width="1.4"/>
+    <path d="M-102.26 -116.3 L-164.56 0 L-102.26 116.3" stroke="url(#line)" opacity="0.69" stroke-width="1.4"/>
+    <path d="M-104.85 -117.26 L-166.11 0 L-104.85 117.26" stroke="url(#line)" opacity="0.72" stroke-width="1.4"/>
+    <path d="M-107.44 -118.22 L-167.67 0 L-107.44 118.22" stroke="url(#line)" opacity="0.74" stroke-width="1.4"/>
+    <path d="M-110.04 -119.19 L-169.22 0 L-110.04 119.19" stroke="url(#line)" opacity="0.76" stroke-width="1.4"/>
+    <path d="M-112.63 -120.15 L-170.78 0 L-112.63 120.15" stroke="url(#line)" opacity="0.79" stroke-width="1.4"/>
+    <path d="M-115.22 -121.11 L-172.33 0 L-115.22 121.11" stroke="url(#line)" opacity="0.81" stroke-width="1.4"/>
+    <path d="M-117.81 -122.07 L-173.89 0 L-117.81 122.07" stroke="url(#line)" opacity="0.83" stroke-width="1.4"/>
+    <path d="M-120.41 -123.04 L-175.44 0 L-120.41 123.04" stroke="url(#line)" opacity="0.86" stroke-width="1.4"/>
+    <path d="M-123 -124 L-177 0 L-123 124" stroke="url(#line)" opacity="0.88" stroke-width="1.4"/>
+    <path d="M53 -98 L135 0 L53 98" stroke="url(#line)" opacity="0.25" stroke-width="1.4"/>
+    <path d="M55.59 -98.96 L136.56 0 L55.59 98.96" stroke="url(#line)" opacity="0.27" stroke-width="1.4"/>
+    <path d="M58.19 -99.93 L138.11 0 L58.19 99.93" stroke="url(#line)" opacity="0.3" stroke-width="1.4"/>
+    <path d="M60.78 -100.89 L139.67 0 L60.78 100.89" stroke="url(#line)" opacity="0.32" stroke-width="1.4"/>
+    <path d="M63.37 -101.85 L141.22 0 L63.37 101.85" stroke="url(#line)" opacity="0.34" stroke-width="1.4"/>
+    <path d="M65.96 -102.81 L142.78 0 L65.96 102.81" stroke="url(#line)" opacity="0.37" stroke-width="1.4"/>
+    <path d="M68.56 -103.78 L144.33 0 L68.56 103.78" stroke="url(#line)" opacity="0.39" stroke-width="1.4"/>
+    <path d="M71.15 -104.74 L145.89 0 L71.15 104.74" stroke="url(#line)" opacity="0.41" stroke-width="1.4"/>
+    <path d="M73.74 -105.7 L147.44 0 L73.74 105.7" stroke="url(#line)" opacity="0.44" stroke-width="1.4"/>
+    <path d="M76.33 -106.67 L149 0 L76.33 106.67" stroke="url(#line)" opacity="0.46" stroke-width="1.4"/>
+    <path d="M78.93 -107.63 L150.56 0 L78.93 107.63" stroke="url(#line)" opacity="0.48" stroke-width="1.4"/>
+    <path d="M81.52 -108.59 L152.11 0 L81.52 108.59" stroke="url(#line)" opacity="0.51" stroke-width="1.4"/>
+    <path d="M84.11 -109.56 L153.67 0 L84.11 109.56" stroke="url(#line)" opacity="0.53" stroke-width="1.4"/>
+    <path d="M86.7 -110.52 L155.22 0 L86.7 110.52" stroke="url(#line)" opacity="0.55" stroke-width="1.4"/>
+    <path d="M89.3 -111.48 L156.78 0 L89.3 111.48" stroke="url(#line)" opacity="0.58" stroke-width="1.4"/>
+    <path d="M91.89 -112.44 L158.33 0 L91.89 112.44" stroke="url(#line)" opacity="0.6" stroke-width="1.4"/>
+    <path d="M94.48 -113.41 L159.89 0 L94.48 113.41" stroke="url(#line)" opacity="0.62" stroke-width="1.4"/>
+    <path d="M97.07 -114.37 L161.44 0 L97.07 114.37" stroke="url(#line)" opacity="0.65" stroke-width="1.4"/>
+    <path d="M99.67 -115.33 L163 0 L99.67 115.33" stroke="url(#line)" opacity="0.67" stroke-width="1.4"/>
+    <path d="M102.26 -116.3 L164.56 0 L102.26 116.3" stroke="url(#line)" opacity="0.69" stroke-width="1.4"/>
+    <path d="M104.85 -117.26 L166.11 0 L104.85 117.26" stroke="url(#line)" opacity="0.72" stroke-width="1.4"/>
+    <path d="M107.44 -118.22 L167.67 0 L107.44 118.22" stroke="url(#line)" opacity="0.74" stroke-width="1.4"/>
+    <path d="M110.04 -119.19 L169.22 0 L110.04 119.19" stroke="url(#line)" opacity="0.76" stroke-width="1.4"/>
+    <path d="M112.63 -120.15 L170.78 0 L112.63 120.15" stroke="url(#line)" opacity="0.79" stroke-width="1.4"/>
+    <path d="M115.22 -121.11 L172.33 0 L115.22 121.11" stroke="url(#line)" opacity="0.81" stroke-width="1.4"/>
+    <path d="M117.81 -122.07 L173.89 0 L117.81 122.07" stroke="url(#line)" opacity="0.83" stroke-width="1.4"/>
+    <path d="M120.41 -123.04 L175.44 0 L120.41 123.04" stroke="url(#line)" opacity="0.86" stroke-width="1.4"/>
+    <path d="M123 -124 L177 0 L123 124" stroke="url(#line)" opacity="0.88" stroke-width="1.4"/>
+    <path d="M-56 114 L32 -114" stroke="#36cfa1" opacity="0.45" stroke-width="1.5"/>
+    <path d="M-52 114 L36 -114" stroke="#c6ff97" opacity="0.5" stroke-width="1.5"/>
+    <path d="M-48 114 L40 -114" stroke="#36cfa1" opacity="0.55" stroke-width="1.5"/>
+    <path d="M-44 114 L44 -114" stroke="#c6ff97" opacity="0.61" stroke-width="1.5"/>
+    <path d="M-40 114 L48 -114" stroke="#36cfa1" opacity="0.66" stroke-width="1.5"/>
+    <path d="M-36 114 L52 -114" stroke="#c6ff97" opacity="0.71" stroke-width="1.5"/>
+    <path d="M-32 114 L56 -114" stroke="#36cfa1" opacity="0.76" stroke-width="1.5"/>
+    <path d="M-28 114 L60 -114" stroke="#c6ff97" opacity="0.81" stroke-width="1.5"/>
+    <path d="M-24 114 L64 -114" stroke="#36cfa1" opacity="0.87" stroke-width="1.5"/>
+    <g transform="translate(-115 34) scale(1.0)"><circle r="17" fill="url(#spark)"/><path d="M0-10Q.8-.9 12 0Q.8.9 0 10Q-.8.9-12 0Q-.8-.9 0-10Z" fill="#fff"/></g>
+    <g transform="translate(85 -79) scale(1.0)"><circle r="17" fill="url(#spark)"/><path d="M0-10Q.8-.9 12 0Q.8.9 0 10Q-.8.9-12 0Q-.8-.9 0-10Z" fill="#fff"/></g>
+    </g>
+    <g transform="translate(65 65)" stroke="url(#line)" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M0 22V15a10 10 0 0 1 20 0v7M12 22V15a10 10 0 0 1 20 0v7"/>
+    </g>
+    <text x="117" y="86" font-family="Consolas, monospace" font-weight="bold" font-size="18.5" letter-spacing="2.3" fill="#c6ff97">CODEX  /  MCP  /  ACP</text>
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <text x="62" y="184" font-size="68" font-weight="700" letter-spacing="-2.4" fill="#f6f9ff">OpenCode Bridge</text>
+      <text x="66" y="247" font-size="27" fill="#c4d1e3">Run coding tasks and resume saved sessions</text>
+    </g>
+  </g>
+</svg>
