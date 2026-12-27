@@ -14,6 +14,10 @@ Delegate a review or a coding task to **`@OpenCode`** in your current workspace.
 
 Use `list_models` to see reasoning options for the workspace. Keep the `job_id` to check progress and the `session_id` to resume the conversation later.
 
+**Related projects** &nbsp;·&nbsp; [Example and setup](https://uderwood-tz.github.io/codex-bridges/projects/opencode/) &nbsp;·&nbsp; [All 11 plugins](https://uderwood-tz.github.io/codex-bridges/#marketplace)
+
+Ask [Antigravity](https://github.com/Uderwood-TZ/antigravity-bridge) for a second review in plan mode, or explore a UI prototype in [Grok](https://github.com/Uderwood-TZ/grok-web-bridge) Build.
+
 ## What you can do
 
 | Capability | Details |
@@ -168,6 +172,8 @@ The offline smoke test verifies MCP initialization, tool discovery, invalid work
 OpenCode Bridge is an independent community project. It uses the official [OpenCode ACP protocol](https://opencode.ai/docs/cli/acp/) and [Model Context Protocol](https://modelcontextprotocol.io/). It is distributed under the [MIT License](LICENSE).
 
 ## 中文简介
+
+用 [Antigravity](https://github.com/Uderwood-TZ/antigravity-bridge) 的 plan 模式复核修改，或在 [Grok](https://github.com/Uderwood-TZ/grok-web-bridge) Build 中推敲界面原型。 [查看示例](https://uderwood-tz.github.io/codex-bridges/projects/opencode/#zh) · [中文插件目录](https://uderwood-tz.github.io/codex-bridges/zh/#marketplace)
 
 选择 `@OpenCode` 后，用 `list_models` 查看工作区可用的模型和推理档位。当前进程内用 `job_id` 查进度。跨对话继续时，请保留 `session_id`。
 

@@ -1,5 +1,9 @@
 # Changelog
 
+### Documentation · 2026-12-28
+
+- Added an English and Chinese guide with a worked example and setup requirements. Linked Antigravity and Grok for related workflows. Existing commands, defaults and plugin versions are unchanged.
+
 ### Documentation · 2026-12-25
 
 - Added a project banner, direct links to setup and tools, and a worked Codex prompt. The Chinese overview covers the default workflow.
